@@ -1,15 +1,17 @@
+local t = require "test.testutil"
+require "test.setup"
 local state = require "dispatch-kit.state"
 
-describe("dispatch-kit repeat state", function()
-    before_each(function()
+t.describe("dispatch-kit repeat state", function()
+    t.before_each(function()
         state.clear()
     end)
 
-    after_each(function()
+    t.after_each(function()
         state.clear()
     end)
 
-    it("copies stored and returned command specs", function()
+    t.it("copies stored and returned command specs", function()
         local spec = {
             argv = { "test", "--all" },
             cwd = "/project",
@@ -20,7 +22,7 @@ describe("dispatch-kit repeat state", function()
         spec.argv[1] = "changed"
 
         local stored = state.get "test"
-        assert.same({
+        t.eq({
             argv = { "test", "--all" },
             cwd = "/project",
             compiler = "make",
@@ -28,12 +30,12 @@ describe("dispatch-kit repeat state", function()
         }, stored)
 
         stored.argv[1] = "changed-again"
-        assert.equal("test", state.get("test").argv[1])
+        t.eq("test", state.get("test").argv[1])
     end)
 
-    it("clears all task state", function()
+    t.it("clears all task state", function()
         state.set("test", { argv = { "test" } })
         state.clear()
-        assert.is_nil(state.get "test")
+        t.eq(nil, state.get "test")
     end)
 end)

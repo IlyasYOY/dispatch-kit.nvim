@@ -11,10 +11,10 @@ end
 function M.check()
     vim.health.start "dispatch-kit.nvim"
 
-    if vim.fn.has "nvim-0.11" == 1 then
-        vim.health.ok "Neovim 0.11 or newer is available"
+    if vim.fn.has "nvim-0.13" == 1 then
+        vim.health.ok "Neovim 0.13 or newer is available"
     else
-        vim.health.error "dispatch-kit.nvim requires Neovim 0.11 or newer"
+        vim.health.error "dispatch-kit.nvim requires Neovim 0.13 or newer"
     end
 
     local loaded, module = pcall(require, "dispatch-kit")

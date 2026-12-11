@@ -13,7 +13,7 @@ back to Neovim's `makeprg`/quickfix workflow when it is not.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.13 or newer. For 0.11 or 0.12, use [the last compatible commit](https://github.com/IlyasYOY/dispatch-kit.nvim/tree/a37e07d086ada61db3f97a23be446f0a42ab47e4).
 - `vim-dispatch` is optional and used by the default `auto` backend
 - The bundled adapters require their corresponding command-line tools
 - Tree-sitter parsers are optional and needed only for `current` actions and
@@ -26,7 +26,7 @@ their commands run.
 
 ## Installation
 
-With Neovim 0.12 or newer, use the built-in `vim.pack`:
+With the built-in `vim.pack`:
 
 ```lua
 vim.pack.add {
@@ -34,9 +34,6 @@ vim.pack.add {
     { src = "https://github.com/tpope/vim-dispatch" }, -- optional
 }
 ```
-
-Neovim 0.11 users should install the plugin with lazy.nvim or another package
-manager.
 
 With lazy.nvim:
 
@@ -200,13 +197,12 @@ See `:help dispatch-kit` for the full reference.
 
 ```bash
 make check
-make test NVIM_VERSION=v0.11.7
-make test NVIM_VERSION=v0.12.5
-make test NVIM_VERSION=nightly
+make test NVIM_VERSION=v0.13.0
+make test TEST_FILE=test/config_spec.lua
 ```
 
 `make check` is non-mutating and runs Luacheck, StyLua validation, isolated
-headless Neovim specs, and tracked Vim help validation.
+specs using Neovim’s official test harness, and tracked Vim help validation.
 
 ## License
 
