@@ -1,3 +1,5 @@
+local t = require "test.testutil"
+require "test.setup"
 local health = require "dispatch-kit.health"
 
 local function capture_health()
@@ -24,26 +26,26 @@ local function has_report(reports, level, fragment)
     return false
 end
 
-describe("dispatch-kit health", function()
+t.describe("dispatch-kit health", function()
     local original_health
 
-    before_each(function()
+    t.before_each(function()
         original_health = vim.health
     end)
 
-    after_each(function()
+    t.after_each(function()
         vim.health = original_health
     end)
 
-    it("reports runtime APIs and optional Dispatch", function()
+    t.it("reports runtime APIs and optional Dispatch", function()
         local captured, reports = capture_health()
         vim.health = captured
 
         health.check()
 
-        assert.truthy(has_report(reports, "start", "dispatch-kit.nvim"))
-        assert.truthy(has_report(reports, "ok", "Neovim 0.11"))
-        assert.truthy(has_report(reports, "ok", "nvim_buf_create_user_command"))
-        assert.truthy(has_report(reports, "info", "vim-dispatch"))
+        t.ok(has_report(reports, "start", "dispatch-kit.nvim"))
+        t.ok(has_report(reports, "ok", "Neovim 0.13"))
+        t.ok(has_report(reports, "ok", "nvim_buf_create_user_command"))
+        t.ok(has_report(reports, "info", "vim-dispatch"))
     end)
 end)

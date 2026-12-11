@@ -1,39 +1,49 @@
+local t = require "test.testutil"
+require "test.setup"
 local dispatch_kit = require "dispatch-kit"
-local h = require "tests.helpers"
+local h = require "test.helpers"
 
-describe("dispatch-kit registry", function()
+local function has_error(fn, expected)
+    t.matches(expected, t.pcall_err(fn), true)
+end
+
+t.describe("dispatch-kit registry", function()
     local original_notify
 
-    before_each(function()
+    t.before_each(function()
         original_notify = vim.notify
         h.reset_buffers()
     end)
 
-    after_each(function()
+    t.after_each(function()
         vim.notify = original_notify
         dispatch_kit.setup {}
         pcall(vim.api.nvim_del_user_command, "Dispatch")
         h.reset_buffers()
     end)
 
-    it("registers commands and keymaps only in matching buffers", function()
+    t.it("registers commands and keymaps only in matching buffers", function()
         dispatch_kit.setup {
             backend = "makeprg",
             tasks = { h.task { argv = { "true" } } },
         }
         local sample = h.buffer("sample", h.work "sample.one")
         local other = h.buffer("text", h.work "sample.two")
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(sample, {
-            builtin = false,
-        }).SampleTestAll)
-        assert.is_nil(vim.api.nvim_buf_get_commands(other, {
-            builtin = false,
-        }).SampleTestAll)
-        assert.is_nil(
-            vim.api.nvim_get_commands({ builtin = false }).SampleTestAll
+        t.neq(
+            nil,
+            vim.api.nvim_buf_get_commands(sample, {
+                builtin = false,
+            }).SampleTestAll
         )
+        t.eq(
+            nil,
+            vim.api.nvim_buf_get_commands(other, {
+                builtin = false,
+            }).SampleTestAll
+        )
+        t.eq(nil, vim.api.nvim_get_commands({ builtin = false }).SampleTestAll)
         local mappings = vim.api.nvim_buf_get_keymap(sample, "n")
-        assert.truthy(vim.tbl_contains(
+        t.ok(vim.tbl_contains(
             vim.tbl_map(function(mapping)
                 return mapping.lhs
             end, mappings),
@@ -41,7 +51,7 @@ describe("dispatch-kit registry", function()
         ))
     end)
 
-    it("passes command context and repeats the resolved result", function()
+    t.it("passes command context and repeats the resolved result", function()
         local received = {}
         local context
         vim.api.nvim_create_user_command("Dispatch", function(opts)
@@ -61,15 +71,15 @@ describe("dispatch-kit registry", function()
         }
         h.buffer("sample", h.work "repeat.sample")
         vim.cmd "3SampleTestAll!"
-        assert.is_true(context.bang)
-        assert.equal(3, context.count)
-        assert.truthy(received[1]:find("-compiler=pytest", 1, true))
+        t.eq(true, context.bang)
+        t.eq(3, context.count)
+        t.ok((received[1]:find("-compiler=pytest", 1, true)))
 
         vim.cmd "SampleTestLast"
-        assert.truthy(received[2]:find("-compiler=pytest", 1, true))
+        t.ok((received[2]:find("-compiler=pytest", 1, true)))
     end)
 
-    it("supports deferred command builders", function()
+    t.it("supports deferred command builders", function()
         local received
         vim.api.nvim_create_user_command("Dispatch", function(opts)
             received = opts.args
@@ -86,10 +96,10 @@ describe("dispatch-kit registry", function()
         }
         h.buffer("sample", h.work "deferred.sample")
         vim.cmd "SampleTestAll"
-        assert.truthy(received:find("'deferred'", 1, true))
+        t.ok((received:find("'deferred'", 1, true)))
     end)
 
-    it("preserves foreign commands and mappings", function()
+    t.it("preserves foreign commands and mappings", function()
         dispatch_kit.setup {
             backend = "makeprg",
             tasks = { h.task { argv = { "true" } } },
@@ -107,13 +117,16 @@ describe("dispatch-kit registry", function()
             desc = "foreign",
         })
         vim.bo[bufnr].filetype = "sample"
-        assert.equal("foreign", vim.fn.maparg(",ta", "n", false, true).desc)
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(bufnr, {
-            builtin = false,
-        }).SampleTestAll)
+        t.eq("foreign", vim.fn.maparg(",ta", "n", false, true).desc)
+        t.neq(
+            nil,
+            vim.api.nvim_buf_get_commands(bufnr, {
+                builtin = false,
+            }).SampleTestAll
+        )
     end)
 
-    it("preserves a foreign mapping when the command name is free", function()
+    t.it("preserves a foreign mapping when the command name is free", function()
         dispatch_kit.setup {
             backend = "makeprg",
             tasks = { h.task { argv = { "true" } } },
@@ -126,29 +139,30 @@ describe("dispatch-kit registry", function()
         })
         vim.bo[bufnr].filetype = "sample"
 
-        assert.equal(
+        t.eq(
             "foreign mapping only",
             vim.fn.maparg(",ta", "n", false, true).desc
         )
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(bufnr, {
-            builtin = false,
-        }).SampleTestAll)
+        t.neq(
+            nil,
+            vim.api.nvim_buf_get_commands(bufnr, {
+                builtin = false,
+            }).SampleTestAll
+        )
     end)
 
-    it("repeated setup removes only owned registrations", function()
+    t.it("repeated setup removes only owned registrations", function()
         local bufnr = h.buffer("sample", h.work "setup.sample")
         dispatch_kit.setup {
             tasks = { h.task { argv = { "true" } } },
         }
-        assert.is_not_nil(
-            vim.api.nvim_buf_get_commands(bufnr, {}).SampleTestAll
-        )
+        t.neq(nil, vim.api.nvim_buf_get_commands(bufnr, {}).SampleTestAll)
         dispatch_kit.setup {}
-        assert.is_nil(vim.api.nvim_buf_get_commands(bufnr, {}).SampleTestAll)
+        t.eq(nil, vim.api.nvim_buf_get_commands(bufnr, {}).SampleTestAll)
     end)
 
-    it("validates task schemas", function()
-        assert.has_error(function()
+    t.it("validates task schemas", function()
+        has_error(function()
             dispatch_kit.setup {
                 tasks = {
                     {
@@ -159,7 +173,7 @@ describe("dispatch-kit registry", function()
                 },
             }
         end, "non-empty id")
-        assert.has_error(function()
+        has_error(function()
             dispatch_kit.setup {
                 tasks = {
                     {

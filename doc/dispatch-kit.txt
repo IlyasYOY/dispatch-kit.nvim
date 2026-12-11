@@ -19,7 +19,7 @@ CONTENTS                                                     *dispatch-kit*
 ==============================================================================
 1. REQUIREMENTS                                      *dispatch-kit-requirements*
 
-Neovim 0.11 or newer is required. vim-dispatch is optional. Built-in
+Neovim 0.13 or newer is required. vim-dispatch is optional. Built-in
 Tree-sitter APIs are used, but parsers are required only by current-scope and
 Makefile actions. No dotfiles environment variables or Lua modules are used.
 
@@ -127,13 +127,9 @@ setup.
 7. DEVELOPMENT                                        *dispatch-kit-development*
 
 `make check` runs the canonical non-mutating lint, isolated tests, and tracked
-help validation. Stable compatibility commands are:
+help validation. To run the official Neovim test harness:
 
-    make test NVIM_VERSION=v0.11.7
-    make test NVIM_VERSION=v0.12.5
-
-Nightly is an additional non-blocking compatibility probe:
-
-    make test NVIM_VERSION=nightly
+    make test NVIM_VERSION=v0.13.0
+    make test TEST_FILE=test/config_spec.lua
 
 vim:tw=78:ts=8:noet:ft=help:norl:

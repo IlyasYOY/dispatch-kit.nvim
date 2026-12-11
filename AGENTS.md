@@ -2,14 +2,13 @@
 
 ## Project shape
 
-- Support Neovim 0.11 and newer.
+- Support Neovim 0.13 and newer.
 - Public setup and task-schema behavior lives under `lua/dispatch-kit/`.
 - Bundled languages are optional modules under
   `lua/dispatch-kit/adapters/`.
 - Startup compatibility checks live in `plugin/dispatch-kit.lua`; setup is
   intentionally explicit.
-- Unit specs are colocated as `*_spec.lua`. Cross-module adapter and runtime
-  integration specs stay under `tests/`.
+- Runtime, adapter, and unit specs live under `test/`.
 
 ## Runtime contracts
 
@@ -31,13 +30,9 @@
 - `make check` is the canonical non-mutating format, lint, help, and test
   command.
 - `make test` runs all isolated module and integration specs.
-- Before compatibility work is complete, run:
-  - `make test NVIM_VERSION=v0.11.7`
-  - `make test NVIM_VERSION=v0.12.5`
-  - `make test NVIM_VERSION=nightly` as a compatibility probe
-- A selected spec can be passed through
-  `require("tests.runner").run({ files = { ... }, verbose = true })`.
-- Use `tests.helpers` and ignored `.test-work` fixtures. Never read the
+- Test the pinned release with `make test NVIM_VERSION=v0.13.0`. Use
+  `make test TEST_FILE=test/config_spec.lua` to select one spec.
+- Use `test.helpers` and ignored `.test-work` fixtures. Never read the
   user's dotfiles, projects, or editor state from a test.
 
 ## Style and documentation
